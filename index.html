@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#b9c9c8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d3236" media="(prefers-color-scheme: dark)">
+<title>Spicci prova</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icona-192.png">
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #b9c9c8; }
+iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+#attesa {
+  position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; background: #bddbd5; color: #14282c; font: 17px/1.4 Roboto, system-ui, sans-serif; text-align: center;
+}
+#attesa[hidden] { display: none; }
+#attesa img { width: 168px; height: 168px; border-radius: 40px; }
+#attesa h1 { margin-top: 18px; font-size: 34px; font-weight: 700; letter-spacing: -.01em; }
+#aiuto { max-width: 320px; margin-top: 22px; }
+#aiuto a, #aiuto button {
+  display: block; width: 100%; min-height: 52px; margin-top: 12px; padding: 13px; border: 0; border-radius: 7px;
+  font: inherit; font-weight: 500; text-decoration: none; cursor: pointer;
+}
+#aiuto a { background: #17505c; color: #fff; }
+#aiuto button { background: #f1f5f4; color: #14282c; }
+#aiuto :focus-visible { outline: 3px solid #14282c; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<iframe id="app" title="Spicci" allow="fullscreen"></iframe>
+
+<div id="attesa">
+  <img src="icona-192.png" alt="">
+  <h1>spicci</h1>
+  <div id="aiuto" hidden>
+    <p>L'app non risponde. Di solito basta rientrare nel tuo account Google, poi tornare qui.</p>
+    <a id="accedi" target="_blank" rel="noopener">Apri Google e accedi</a>
+    <button type="button" id="riprova">Riprova</button>
+  </div>
+</div>
+
+<script>
+// Il link dell'app pubblicata da Google Apps Script
+const APP = 'https://script.google.com/macros/s/AKfycbzXD8Ms8oLKrNP2JwgpoyTo4AVx2KypyABXEHwIqiiRS7ovefHKiX0KDSVHSP8C1vrT/exec';
+
+const $ = function (id) { return document.getElementById(id); };
+let attesa;
+
+function apri() {
+  $('attesa').hidden = false;
+  $('aiuto').hidden = true;
+  $('app').src = APP;
+  clearTimeout(attesa);
+  attesa = setTimeout(function () { $('aiuto').hidden = false; }, 15000);
+}
+
+// L'app si annuncia quando e' partita: se tace, quasi sempre serve l'accesso a Google
+window.addEventListener('message', function (e) {
+  if (e.data !== 'spicci:pronta' || !/^https:\/\/[\w-]+\.googleusercontent\.com$/.test(e.origin)) return;
+  clearTimeout(attesa);
+  $('attesa').hidden = true;
+});
+
+$('accedi').href = APP;
+$('riprova').onclick = apri;
+apri();
+</script>
+</body>
+</html>
